@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MLBB Collage | Pro Skin Collage Maker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Premium Dark Theme Palette */
+            --bg-main: #0B0E17;
+            --bg-secondary: #15192B;
+            --bg-tertiary: #1C2138;
+            --bg-panel: rgba(21, 25, 43, 0.8);
+            
+            --accent-primary: #5B67F6;
+            --accent-secondary: #8E94F2;
+            --accent-hover: #4A54C9;
+            
+            --text-main: #FFFFFF;
+            --text-muted: #8B92B2;
+            --text-dark: #A1A8C2;
+            
+            --border-light: rgba(255, 255, 255, 0.08);
+            --border-active: rgba(91, 103, 246, 0.5);
+            
+            --shadow-sm: 0 4px 6px rgba(0,0,0,0.2);
+            --shadow-lg: 0 20px 40px rgba(0,0,0,0.5);
+            --shadow-glow: 0 0 20px rgba(91, 103, 246, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background: radial-gradient(circle at top center, #1a1e36 0%, var(--bg-main) 100%);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-primary); }
+
+        /* Header & Logo */
+        header {
+            background: rgba(11, 14, 23, 0.8);
+            backdrop-filter: blur(12px);
+            height: 60px; display: flex; justify-content: center; align-items: center;
+            border-bottom: 1px solid var(--border-light); flex-shrink: 0; z-index: 10;
+        }
+
+        .logo { display: flex; gap: 4px; align-items: center; filter: drop-shadow(0 0 8px rgba(91,103,246,0.4)); }
+        .logo-group { display: flex; gap: 2px; margin: 0 6px; }
+        .logo-box {
+            background-color: transparent; border: 2px solid var(--accent-primary);
+            color: var(--accent-primary); width: 24px; height: 24px;
+            display: flex; justify-content: center; align-items: center;
+            font-weight: 800; font-size: 13px; border-radius: 4px; transition: 0.3s;
+        }
+        .logo-group.filled .logo-box {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border: none; color: white; text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Top Bar Controls */
+        .top-bar {
+            height: 60px; display: flex; justify-content: space-between;
+            align-items: center; padding: 0 24px; flex-shrink: 0;
+            background: transparent; z-index: 10;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-primary), #6f79fa);
+            color: white; border: none; padding: 8px 18px; border-radius: 6px;
+            font-size: 13px; font-weight: 600; cursor: pointer; display: flex;
+            align-items: center; gap: 8px; transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(91, 103, 246, 0.3);
+        }
+        .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-glow); filter: brightness(1.1); }
+        .btn:active { transform: translateY(1px); }
+        .btn-outline { background: rgba(91, 103, 246, 0.1); border: 1px solid var(--accent-primary); color: #fff; box-shadow: none; }
+        .btn-outline:hover { background: rgba(91, 103, 246, 0.2); box-shadow: none; }
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+        /* Main Workspace */
+        .workspace {
+            flex: 1; display: flex; justify-content: center; align-items: center;
+            padding: 20px; position: relative; overflow: hidden;
+            background-image: 
+                radial-gradient(circle at center, rgba(91, 103, 246, 0.05) 0%, transparent 70%),
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 30px 30px, 30px 30px;
+        }
+
+        .canvas-container {
+            position: relative; max-width: 100%; max-height: 100%;
+            box-shadow: var(--shadow-lg), 0 0 0 1px var(--border-light);
+            border-radius: 4px; overflow: hidden;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .canvas-container:hover { transform: scale(1.01); }
+
+        canvas {
+            display: block; max-width: 100%; max-height: calc(100vh - 230px);
+            object-fit: contain; background-color: #ebebeb;
+        }
+
+        /* Bottom Toolbar */
+        .bottom-toolbar {
+            background: var(--bg-secondary); height: 85px; display: flex;
+            justify-content: center; align-items: center; gap: 8px;
+            border-top: 1px solid var(--border-light); flex-shrink: 0;
+            padding: 0 10px; overflow-x: auto; z-index: 10;
+        }
+
+        .tool-btn {
+            background: transparent; border: none; color: var(--text-muted);
+            width: 90px; height: 70px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; gap: 8px;
+            cursor: pointer; transition: all 0.2s; border-radius: 8px;
+        }
+        .tool-btn:hover { color: var(--text-main); background: rgba(255,255,255,0.03); }
+        .tool-btn.active { 
+            color: var(--accent-primary); background: rgba(91, 103, 246, 0.08); 
+            box-shadow: inset 0 -3px 0 var(--accent-primary);
+        }
+        .tool-btn i { font-size: 22px; transition: transform 0.2s; }
+        .tool-btn:hover i { transform: translateY(-2px); }
+        .tool-btn span { font-size: 11px; font-weight: 500; text-align: center; white-space: nowrap; }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px);
+            display: none; justify-content: center; align-items: center; z-index: 1000;
+            opacity: 0; transition: opacity 0.2s ease;
+        }
+        .modal-overlay.show { display: flex; opacity: 1; }
+        
+        .modal {
+            background: var(--bg-secondary); border: 1px solid var(--border-light);
+            border-radius: 12px; width: 420px; max-width: 90%;
+            display: none; flex-direction: column; box-shadow: var(--shadow-lg);
+            transform: translateY(20px); transition: transform 0.3s ease;
+            overflow: hidden;
+        }
+        .modal-overlay.show .modal.active { display: flex; transform: translateY(0); }
+        .modal-lg { width: 500px; height: 80vh; max-height: 700px; }
+        .modal-filter-size { width: 700px; }
+
+        .modal-header {
+            padding: 16px 24px; background: rgba(255,255,255,0.02);
+            border-bottom: 1px solid var(--border-light);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-header h3 { font-size: 16px; font-weight: 600; color: #fff; }
+        
+        .modal-body { padding: 24px; display: flex; flex-direction: column; gap: 20px; overflow-y: auto; }
+        
+        .modal-footer {
+            padding: 16px 24px; background: rgba(0,0,0,0.1);
+            border-top: 1px solid var(--border-light);
+            display: flex; justify-content: center; gap: 12px;
+        }
+
+        /* Skin Library Specifics */
+        .search-container { position: relative; width: 100%; margin-top: 12px; }
+        .search-container i { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+        .search-input {
+            width: 100%; background: var(--bg-main); border: 1px solid var(--border-active);
+            color: white; padding: 10px 14px; padding-right: 35px; border-radius: 6px;
+            font-size: 13px; outline: none; transition: 0.2s;
+        }
+        .search-input:focus { box-shadow: 0 0 0 2px rgba(91,103,246,0.3); }
+
+        .custom-checkbox {
+            display: flex; align-items: center; gap: 10px; cursor: pointer;
+            font-size: 13px; color: var(--text-main); font-weight: 500;
+        }
+        .custom-checkbox input { display: none; }
+        .checkmark {
+            width: 18px; height: 18px; background: var(--bg-main); border: 1px solid var(--text-muted);
+            border-radius: 4px; display: flex; justify-content: center; align-items: center;
+            transition: all 0.2s;
+        }
+        .custom-checkbox input:checked + .checkmark { background: var(--accent-primary); border-color: var(--accent-primary); }
+        .custom-checkbox input:checked + .checkmark::after {
+            content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900;
+            color: white; font-size: 10px;
+        }
+
+        .accordion { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+        .acc-item { background: var(--bg-tertiary); border-radius: 6px; overflow: hidden; border: 1px solid transparent; }
+        .acc-header {
+            padding: 14px 16px; display: flex; justify-content: space-between;
+            align-items: center; cursor: pointer; font-size: 14px; font-weight: 500;
+            user-select: none; transition: background 0.2s;
+        }
+        .acc-header:hover { background: rgba(255,255,255,0.05); }
+        .acc-header i { transition: transform 0.3s; color: var(--text-muted); }
+        .acc-item.active { border-color: var(--border-light); }
+        .acc-item.active .acc-header { background: rgba(0,0,0,0.1); border-bottom: 1px solid var(--border-light); }
+        .acc-item.active .acc-header i { transform: rotate(180deg); }
+        
+        .acc-content { display: none; padding: 12px; max-height: 250px; overflow-y: auto; background: var(--bg-secondary); }
+        .acc-item.active .acc-content { display: block; }
+        
+        .skin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 8px; }
+        .skin-item {
+            aspect-ratio: 1; border-radius: 4px; border: 2px solid transparent;
+            cursor: pointer; position: relative; overflow: hidden; background: #333;
+            transition: 0.2s;
+        }
+        .skin-item:hover { transform: scale(1.05); z-index: 2; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+        .skin-item.selected { border-color: var(--accent-primary); }
+        .skin-item.selected::after {
+            content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900;
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(91,103,246,0.6); display: flex; justify-content: center;
+            align-items: center; color: white; font-size: 16px;
+        }
+
+        /* Controls inside Modals */
+        .control-group { display: flex; flex-direction: column; gap: 8px; }
+        .control-row { display: flex; justify-content: space-between; align-items: center; }
+        .label-text { font-size: 13px; color: var(--text-main); font-weight: 500; }
+        .help-text { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+        /* Switch */
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider-toggle {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--bg-main); border: 1px solid var(--text-muted); transition: .4s; border-radius: 24px;
+        }
+        .slider-toggle:before {
+            position: absolute; content: ""; height: 16px; width: 16px;
+            left: 3px; bottom: 3px; background-color: var(--text-muted); transition: .3s; border-radius: 50%;
+        }
+        input:checked + .slider-toggle { background-color: var(--accent-primary); border-color: var(--accent-primary); }
+        input:checked + .slider-toggle:before { transform: translateX(20px); background: white; }
+
+        /* Range Slider */
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; margin: 12px 0; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 18px; width: 18px; border-radius: 50%;
+            background: var(--accent-primary); cursor: pointer; margin-top: -7px;
+            box-shadow: 0 0 10px rgba(91,103,246,0.5); border: 2px solid #fff;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px; cursor: pointer; background: var(--bg-tertiary); border-radius: 2px;
+        }
+
+        /* Grid Stepper */
+        .stepper-control { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; background: var(--bg-main); padding: 8px; border-radius: 8px; border: 1px solid var(--border-light); }
+        .stepper-btn {
+            background: var(--bg-tertiary); color: var(--text-main); border: none;
+            width: 36px; height: 36px; border-radius: 6px; font-size: 14px; cursor: pointer; transition: 0.2s;
+        }
+        .stepper-btn:hover { background: var(--accent-primary); color: white; }
+        .stepper-info { text-align: center; }
+        .stepper-info h4 { font-size: 16px; font-weight: 600; }
+        .stepper-info p { font-size: 11px; color: var(--text-muted); }
+
+        /* Color Input */
+        .color-input-wrapper { display: flex; gap: 10px; }
+        .color-text-input {
+            flex: 1; background: var(--bg-main); border: 1px solid var(--border-active);
+            color: white; padding: 10px; border-radius: 6px; font-size: 13px; outline: none;
+        }
+        .color-picker-input {
+            width: 50px; height: 40px; padding: 0; border: 2px solid #fff; border-radius: 6px;
+            cursor: pointer; background: transparent; overflow: hidden;
+        }
+
+        /* Filter Grid */
+        .filter-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; max-height: 400px; overflow-y: auto; padding-right: 5px; }
+        .filter-card {
+            background: var(--bg-tertiary); border: 1px solid transparent; border-radius: 8px;
+            padding: 10px; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column;
+            align-items: flex-start;
+        }
+        .filter-card:hover, .filter-card.active { border-color: var(--accent-primary); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(91,103,246,0.15); }
+        .filter-preview { width: 100%; height: 60px; border-radius: 4px; margin-bottom: 10px; background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); }
+        .filter-card h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+        .filter-card p { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.2; }
+        .filter-badge { background: rgba(91, 103, 246, 0.15); color: var(--accent-secondary); font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 12px; }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px);
+            background: rgba(255,255,255,0.95); color: #000; padding: 12px 24px;
+            border-radius: 30px; font-size: 13px; font-weight: 600; opacity: 0; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none; z-index: 2000; box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        #fileInput { display: none; }
+
+        @media (max-width: 768px) {
+            .bottom-toolbar { justify-content: flex-start; }
+            .tool-btn { min-width: 80px; }
+            .filter-grid { grid-template-columns: repeat(3, 1fr); }
+            .modal-filter-size { width: 95%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <div class="logo-group filled">
+                <div class="logo-box">M</div><div class="logo-box">L</div><div class="logo-box">B</div><div class="logo-box">B</div>
+            </div>
+            <div class="logo-group filled">
+                <div class="logo-box">C</div><div class="logo-box">O</div><div class="logo-box">L</div><div class="logo-box">L</div><div class="logo-box">A</div><div class="logo-box">G</div><div class="logo-box">E</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="top-bar">
+        <button class="btn btn-outline" onclick="resetAll()">
+            <i class="fas fa-undo"></i> Reset All
+        </button>
+        <button class="btn" onclick="downloadCollage()">
+            <i class="fas fa-download"></i> Download
+        </button>
+    </div>
+
+    <main class="workspace">
+        <div class="canvas-container">
+            <canvas id="collageCanvas"></canvas>
+        </div>
+    </main>
+
+    <nav class="bottom-toolbar">
+        <button class="tool-btn" onclick="openSkinLibrary(0)">
+            <i class="fas fa-border-all"></i>
+            <span>Select Skins</span>
+        </button>
+        <button class="tool-btn" onclick="openModal('modalSections', 1)">
+            <i class="fas fa-columns"></i>
+            <span>Adjust Sections</span>
+        </button>
+        <button class="tool-btn" onclick="triggerUpload('account', 2)">
+            <i class="fas fa-image"></i>
+            <span>Account Screenshot</span>
+        </button>
+        <button class="tool-btn" onclick="openModal('modalColor', 3)">
+            <i class="fas fa-fill-drip"></i>
+            <span>Background Color</span>
+        </button>
+        <button class="tool-btn" onclick="triggerUpload('skin', 4)">
+            <i class="far fa-images"></i>
+            <span>Add Pictures</span>
+        </button>
+        <button class="tool-btn" onclick="openModal('modalPadding', 5)">
+            <i class="fas fa-expand-arrows-alt"></i>
+            <span>Add Padding</span>
+        </button>
+        <button class="tool-btn" onclick="openModal('modalFilter', 6)">
+            <i class="fas fa-magic"></i>
+            <span>Add Filter</span>
+        </button>
+    </nav>
+
+    <input type="file" id="fileInput" accept="image/*" onchange="handleImageUpload(event)">
+    <div id="toast" class="toast"><i class="fas fa-check-circle" style="color:var(--accent-primary); margin-right:6px;"></i> <span id="toastMsg">Action completed</span></div>
+
+    <!-- Modals -->
+    <div id="modalOverlay" class="modal-overlay">
+        
+        <!-- Skin Library Modal -->
+        <div id="modalSkins" class="modal modal-lg">
+            <div class="modal-header">
+                <h3 id="skinCounterDisplay">Skin Library (0/854)</h3>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn btn-outline btn-sm" onclick="cancelModal()">Cancel</button>
+                    <button class="btn btn-sm" onclick="saveSkinsModal()">Save</button>
+                </div>
+            </div>
+            <div class="modal-body" style="padding: 16px 24px;">
+                <label class="custom-checkbox">
+                    <input type="checkbox" id="chkAutoSequence" checked>
+                    <div class="checkmark"></div>
+                    Auto Sequencing
+                </label>
+                
+                <div class="search-container">
+                    <input type="text" id="skinSearch" class="search-input" placeholder="Search by hero or skin name" oninput="filterSkins()">
+                    <i class="fas fa-search"></i>
+                </div>
+
+                <div class="accordion" id="skinAccordion">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Adjust Sections Modal -->
+        <div id="modalSections" class="modal">
+            <div class="modal-header">
+                <h3>Adjust Sections</h3>
+            </div>
+            <div class="modal-body">
+                <div class="control-row">
+                    <span class="label-text">Account Section:</span>
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <span class="label-text" id="lblAccountStatus" style="width:60px; text-align:right;">Enabled</span>
+                        <label class="switch">
+                            <input type="checkbox" id="chkAccount" checked onchange="handleStateChange()">
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+                </div>
+                <hr style="border:0; border-top:1px solid var(--border-light)">
+                <div class="control-group">
+                    <span class="label-text" id="lblAccRatio">Account Section: 30%</span>
+                    <input type="range" id="rangeAccount" min="0" max="100" value="30" oninput="syncRatios('acc')">
+                </div>
+                <div class="control-group">
+                    <span class="label-text" id="lblColRatio">Collage Section: 70%</span>
+                    <input type="range" id="rangeCollage" min="0" max="100" value="70" oninput="syncRatios('col')">
+                </div>
+                <hr style="border:0; border-top:1px solid var(--border-light)">
+                <div class="control-group">
+                    <span class="label-text" id="lblGridLayout">Grid Layout: 10x10 (100 slots)</span>
+                    <div class="stepper-control">
+                        <button class="stepper-btn" onclick="updateGrid(-1)"><i class="fas fa-minus"></i></button>
+                        <div class="stepper-info">
+                            <h4 id="lblGridNxN">10x10</h4>
+                            <p id="lblGridSlots">100 slots</p>
+                        </div>
+                        <button class="stepper-btn" onclick="updateGrid(1)"><i class="fas fa-plus"></i></button>
+                    </div>
+                    <p class="help-text">Minimum grid size is 2x2</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="cancelModal()">Cancel</button>
+                <button class="btn" onclick="saveModal()">Save</button>
+            </div>
+        </div>
+
+        <!-- Adjust Padding Modal -->
+        <div id="modalPadding" class="modal">
+            <div class="modal-header">
+                <h3>Adjust Padding</h3>
+            </div>
+            <div class="modal-body">
+                <div class="control-group">
+                    <span class="label-text" id="lblPadding">Padding: 0px</span>
+                    <input type="range" id="rangePadding" min="0" max="30" value="0" oninput="handleStateChange()">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="cancelModal()">Cancel</button>
+                <button class="btn" onclick="saveModal()">Save</button>
+            </div>
+        </div>
+
+        <!-- Background Color Modal -->
+        <div id="modalColor" class="modal">
+            <div class="modal-header">
+                <h3>Background Color</h3>
+            </div>
+            <div class="modal-body">
+                <div class="control-group">
+                    <span class="label-text" style="font-size:11px; color:var(--accent-primary); letter-spacing: 1px;">COLOR CODE</span>
+                    <div class="color-input-wrapper">
+                        <input type="text" id="txtColor" class="color-text-input" value="#ebebeb" oninput="handleColorText()">
+                        <input type="color" id="pickerColor" class="color-picker-input" value="#ebebeb" oninput="handleColorPicker()">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="resetColor()">Reset</button>
+                <button class="btn btn-outline" onclick="cancelModal()">Cancel</button>
+                <button class="btn" onclick="saveModal()">Save</button>
+            </div>
+        </div>
+
+        <!-- Add Filter Modal -->
+        <div id="modalFilter" class="modal modal-filter-size">
+            <div class="modal-header">
+                <h3>Select Filter</h3>
+                <span style="font-size:12px; color:var(--text-muted);">10 filters available</span>
+            </div>
+            <div class="modal-body">
+                <div class="filter-grid" id="filterGridContainer">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="cancelModal()">Cancel</button>
+                <button class="btn" onclick="saveModal()">Apply Filter</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('collageCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        const CANVAS_WIDTH = 1080;
+        const CANVAS_HEIGHT = 1350;
+        canvas.width = CANVAS_WIDTH;
+        canvas.height = CANVAS_HEIGHT;
+
+        // Core App State
+        let state = {
+            accountImage: null,
+            skins: [], 
+            backgroundColor: '#ebebeb',
+            gridCols: 10,
+            accountSectionEnabled: true,
+            accountRatio: 30,
+            padding: 0,
+            filter: 'none'
+        };
+
+        let tempState = {};
+        let uploadTarget = 'account';
+
+        // --- Mock Data for Skin Library ---
+        const TIER_COLORS = {
+            'Supreme': ['#fbc531', '#e1b12c'], // Gold/Legend
+            'Grand': ['#9c88ff', '#8c7ae6'],   // Epic Purple
+            'Exquisite': ['#00a8ff', '#0097e6'], // Special Blue
+            'Deluxe': ['#e84118', '#c23616'],   // Elite Red
+            'Exceptional': ['#4cd137', '#44bd32'], // Basic Green
+            'Common': ['#7f8fa6', '#718093']    // Default Grey
+        };
+        
+        let allMockSkins = [];
+        let selectedSkinsSet = new Set(); // Stores IDs of selected skins
+
+        // Generate Database
+        function initSkinDB() {
+            const tiers = ['Supreme', 'Grand', 'Exquisite', 'Deluxe', 'Exceptional', 'Common'];
+            const names = ['Miya', 'Balmond', 'Saber', 'Alice', 'Nana', 'Tigreal', 'Alucard', 'Karina', 'Akai', 'Franco', 'Bane', 'Bruno', 'Clint', 'Rafaela', 'Eudora', 'Zilong', 'Fanny', 'Layla', 'Minotaur', 'Lolita', 'Hayabusa', 'Freya', 'Gord', 'Natalia', 'Kagura', 'Chou', 'Sun', 'Alpha', 'Ruby', 'Yi Sun-shin'];
+            
+            let idCounter = 1;
+            tiers.forEach(tier => {
+                const numSkins = tier === 'Supreme' ? 10 : tier === 'Grand' ? 30 : tier === 'Common' ? names.length : 40;
+                for(let i=0; i<numSkins; i++) {
+                    let hero = names[Math.floor(Math.random() * names.length)];
+                    allMockSkins.push({
+                        id: `skin_${idCounter++}`,
+                        tier: tier,
+                        name: `${hero} Skin ${i+1}`,
+                        c1: TIER_COLORS[tier][0],
+                        c2: TIER_COLORS[tier][1]
+                    });
+                }
+            });
+        }
+
+        const filters = [
+            { name: 'None', effect: 'none', desc: 'No filter applied', tag: 'Original', bg: 'linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)' },
+            { name: 'Grayscale', effect: 'grayscale(100%)', desc: 'Black and white', tag: 'Classic', bg: 'linear-gradient(135deg, #bdc3c7 0%, #2c3e50 100%)' },
+            { name: 'Sepia', effect: 'sepia(100%)', desc: 'Vintage brown tone', tag: 'Classic', bg: 'linear-gradient(135deg, #e6d0ce 0%, #b89980 100%)' },
+            { name: 'Invert', effect: 'invert(100%)', desc: 'Negative effect', tag: 'Classic', bg: 'linear-gradient(135deg, #333 0%, #fff 100%)' },
+            { name: 'X-Pro II', effect: 'contrast(1.3) sepia(0.3) saturate(1.5)', desc: 'High contrast vintage', tag: 'Vintage', bg: 'linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)' },
+            { name: 'Amaro', effect: 'hue-rotate(-10deg) contrast(1.1) brightness(1.1) saturate(1.3)', desc: 'Warm vintage look', tag: 'Vintage', bg: 'linear-gradient(135deg, #f6d365 0%, #fda085 100%)' },
+            { name: 'Hudson', effect: 'brightness(1.2) contrast(0.9) saturate(1.1)', desc: 'High contrast and saturation', tag: 'Dramatic', bg: 'linear-gradient(135deg, #1cb5e0 0%, #000851 100%)' },
+            { name: 'Valencia', effect: 'sepia(0.15) saturate(1.5) contrast(0.9)', desc: 'Warm and vibrant', tag: 'Warm', bg: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)' },
+            { name: 'Lark', effect: 'contrast(0.9) saturate(1.5) brightness(1.2)', desc: 'Cool blue tones', tag: 'Cool', bg: 'linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)' },
+            { name: 'Dramatic', effect: 'contrast(1.5) saturate(1.2)', desc: 'High contrast dramatic', tag: 'Dramatic', bg: 'linear-gradient(135deg, #141e30 0%, #243b55 100%)' },
+        ];
+
+        function init() {
+            initSkinDB();
+            populateFilterGrid();
+            renderCanvas();
+        }
+
+        // --- Modals & UI ---
+        function openModal(modalId, btnIndex) {
+            updateActiveTool(btnIndex);
+            tempState = JSON.parse(JSON.stringify(state)); 
+            tempState.accountImage = state.accountImage;
+            tempState.skins = [...state.skins];
+
+            syncUIToState();
+
+            document.getElementById('modalOverlay').classList.add('show');
+            document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('show');
+            updateActiveTool(-1);
+        }
+
+        function saveModal() {
+            closeModal();
+            showToast("Settings applied successfully!");
+        }
+
+        function cancelModal() {
+            state = tempState; 
+            renderCanvas();
+            closeModal();
+        }
+
+        function syncUIToState() {
+            document.getElementById('chkAccount').checked = state.accountSectionEnabled;
+            document.getElementById('lblAccountStatus').innerText = state.accountSectionEnabled ? 'Enabled' : 'Disabled';
+            document.getElementById('rangeAccount').value = state.accountRatio;
+            document.getElementById('rangeCollage').value = 100 - state.accountRatio;
+            document.getElementById('lblAccRatio').innerText = `Account Section: ${state.accountRatio}%`;
+            document.getElementById('lblColRatio').innerText = `Collage Section: ${100 - state.accountRatio}%`;
+            document.getElementById('lblGridNxN').innerText = `${state.gridCols}x${state.gridCols}`;
+            document.getElementById('lblGridSlots').innerText = `${state.gridCols * state.gridCols} slots`;
+            
+            document.getElementById('rangePadding').value = state.padding;
+            document.getElementById('lblPadding').innerText = `Padding: ${state.padding}px`;
+
+            document.getElementById('txtColor').value = state.backgroundColor;
+            document.getElementById('pickerColor').value = state.backgroundColor;
+
+            document.querySelectorAll('.filter-card').forEach(card => {
+                if(card.dataset.effect === state.filter) card.classList.add('active');
+                else card.classList.remove('active');
+            });
+        }
+
+        function handleStateChange() {
+            state.accountSectionEnabled = document.getElementById('chkAccount').checked;
+            document.getElementById('lblAccountStatus').innerText = state.accountSectionEnabled ? 'Enabled' : 'Disabled';
+            state.accountRatio = parseInt(document.getElementById('rangeAccount').value);
+            state.padding = parseInt(document.getElementById('rangePadding').value);
+            document.getElementById('lblPadding').innerText = `Padding: ${state.padding}px`;
+            renderCanvas();
+        }
+
+        function syncRatios(source) {
+            let accSlider = document.getElementById('rangeAccount');
+            let colSlider = document.getElementById('rangeCollage');
+            if (source === 'acc') colSlider.value = 100 - accSlider.value;
+            else accSlider.value = 100 - colSlider.value;
+            
+            document.getElementById('lblAccRatio').innerText = `Account Section: ${accSlider.value}%`;
+            document.getElementById('lblColRatio').innerText = `Collage Section: ${colSlider.value}%`;
+            handleStateChange();
+        }
+
+        function updateGrid(change) {
+            let newCols = state.gridCols + change;
+            if (newCols < 2) newCols = 2;
+            if (newCols > 20) newCols = 20;
+            state.gridCols = newCols;
+            
+            document.getElementById('lblGridNxN').innerText = `${state.gridCols}x${state.gridCols}`;
+            document.getElementById('lblGridSlots').innerText = `${state.gridCols * state.gridCols} slots`;
+            document.getElementById('lblGridLayout').innerText = `Grid Layout: ${state.gridCols}x${state.gridCols} (${state.gridCols * state.gridCols} slots)`;
+            renderCanvas();
+        }
+
+        function handleColorText() {
+            let val = document.getElementById('txtColor').value;
+            if(/^#[0-9A-F]{6}$/i.test(val)) {
+                document.getElementById('pickerColor').value = val;
+                state.backgroundColor = val;
+                renderCanvas();
+            }
+        }
+        function handleColorPicker() {
+            let val = document.getElementById('pickerColor').value;
+            document.getElementById('txtColor').value = val;
+            state.backgroundColor = val;
+            renderCanvas();
+        }
+        function resetColor() {
+            let val = '#ebebeb';
+            document.getElementById('txtColor').value = val;
+            document.getElementById('pickerColor').value = val;
+            state.backgroundColor = val;
+            renderCanvas();
+        }
+
+        function populateFilterGrid() {
+            const container = document.getElementById('filterGridContainer');
+            filters.forEach(f => {
+                const card = document.createElement('div');
+                card.className = 'filter-card';
+                card.dataset.effect = f.effect;
+                card.innerHTML = `
+                    <div class="filter-preview" style="background: ${f.bg}; filter: ${f.effect}"></div>
+                    <h4>${f.name}</h4>
+                    <p>${f.desc}</p>
+                    <span class="filter-badge">${f.tag}</span>
+                `;
+                card.onclick = () => {
+                    state.filter = f.effect;
+                    syncUIToState();
+                    renderCanvas();
+                };
+                container.appendChild(card);
+            });
+        }
+
+        // --- Skin Library Logic ---
+        function openSkinLibrary(btnIndex) {
+            updateActiveTool(btnIndex);
+            
+            // Re-populate Set from current state just in case
+            selectedSkinsSet.clear();
+            state.skins.forEach(s => { if(!s.isImage && s.id) selectedSkinsSet.add(s.id); });
+            
+            document.getElementById('skinSearch').value = '';
+            renderSkinAccordions();
+            updateSkinCounter();
+
+            document.getElementById('modalOverlay').classList.add('show');
+            document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+            document.getElementById('modalSkins').classList.add('active');
+        }
+
+        function renderSkinAccordions(filterText = '') {
+            const container = document.getElementById('skinAccordion');
+            container.innerHTML = '';
+            const tiers = ['Supreme', 'Grand', 'Exquisite', 'Deluxe', 'Exceptional', 'Common'];
+            const lowerFilter = filterText.toLowerCase();
+
+            tiers.forEach(tier => {
+                let tierSkins = allMockSkins.filter(s => s.tier === tier);
+                if (filterText) {
+                    tierSkins = tierSkins.filter(s => s.name.toLowerCase().includes(lowerFilter));
+                }
+
+                if (tierSkins.length === 0) return; // Hide empty tiers if filtering
+
+                const item = document.createElement('div');
+                item.className = 'acc-item';
+                // Auto-open first item if searching, otherwise keep closed
+                if(filterText !== '') item.classList.add('active');
+
+                // Header
+                const header = document.createElement('div');
+                header.className = 'acc-header';
+                header.innerHTML = `<span>${tier} (${tierSkins.length})</span><i class="fas fa-chevron-down"></i>`;
+                header.onclick = () => item.classList.toggle('active');
+
+                // Content
+                const content = document.createElement('div');
+                content.className = 'acc-content';
+                
+                const grid = document.createElement('div');
+                grid.className = 'skin-grid';
+
+                tierSkins.forEach(skin => {
+                    const skinEl = document.createElement('div');
+                    skinEl.className = 'skin-item';
+                    if(selectedSkinsSet.has(skin.id)) skinEl.classList.add('selected');
+                    skinEl.title = skin.name;
+                    skinEl.style.background = `linear-gradient(135deg, ${skin.c1}, ${skin.c2})`;
+                    
+                    skinEl.onclick = () => {
+                        if(selectedSkinsSet.has(skin.id)) {
+                            selectedSkinsSet.delete(skin.id);
+                            skinEl.classList.remove('selected');
+                        } else {
+                            selectedSkinsSet.add(skin.id);
+                            skinEl.classList.add('selected');
+                        }
+                        updateSkinCounter();
+                    };
+                    grid.appendChild(skinEl);
+                });
+
+                content.appendChild(grid);
+                item.appendChild(header);
+                item.appendChild(content);
+                container.appendChild(item);
+            });
+        }
+
+        function filterSkins() {
+            const val = document.getElementById('skinSearch').value;
+            renderSkinAccordions(val);
+        }
+
+        function updateSkinCounter() {
+            document.getElementById('skinCounterDisplay').innerText = `Skin Library (${selectedSkinsSet.size}/${allMockSkins.length})`;
+        }
+
+        function saveSkinsModal() {
+            // Rebuild state.skins based on selection
+            // Keep actual uploaded images if any
+            let userImages = state.skins.filter(s => s.isImage);
+            let newSkins = [];
+            
+            // Add selected mock skins
+            const autoSeq = document.getElementById('chkAutoSequence').checked;
+            
+            if(autoSeq) {
+                // Sorting by Tier order
+                const tierOrder = { 'Supreme':1, 'Grand':2, 'Exquisite':3, 'Deluxe':4, 'Exceptional':5, 'Common':6 };
+                let sortedSelected = allMockSkins.filter(s => selectedSkinsSet.has(s.id))
+                    .sort((a,b) => tierOrder[a.tier] - tierOrder[b.tier]);
+                newSkins = sortedSelected.map(s => ({ ...s, isImage: false }));
+            } else {
+                // Random/Default order
+                newSkins = allMockSkins.filter(s => selectedSkinsSet.has(s.id)).map(s => ({ ...s, isImage: false }));
+            }
+
+            state.skins = [...userImages, ...newSkins];
+            
+            renderCanvas();
+            closeModal();
+            showToast(`${selectedSkinsSet.size} skins loaded to collage!`);
+        }
+
+
+        // --- File Uploads ---
+        function triggerUpload(type, btnIndex) {
+            updateActiveTool(btnIndex);
+            uploadTarget = type;
+            document.getElementById('fileInput').click();
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) { updateActiveTool(-1); return; }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    if (uploadTarget === 'account') {
+                        state.accountImage = img;
+                        showToast("Account screenshot added!");
+                    } else if (uploadTarget === 'skin') {
+                        state.skins.push({ isImage: true, img: img, id: 'custom_'+Date.now() });
+                        showToast("Picture added to collage!");
+                    }
+                    renderCanvas();
+                    updateActiveTool(-1);
+                }
+                img.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+            document.getElementById('fileInput').value = ''; 
+        }
+
+        // --- Core Rendering ---
+        function renderCanvas() {
+            ctx.filter = 'none';
+            ctx.fillStyle = state.backgroundColor;
+            ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+            let accountH = state.accountSectionEnabled ? CANVAS_HEIGHT * (state.accountRatio / 100) : 0;
+            let collageH = CANVAS_HEIGHT - accountH;
+
+            // 1. Account Section
+            if (state.accountSectionEnabled) {
+                if (state.accountImage) {
+                    const imgRatio = state.accountImage.width / state.accountImage.height;
+                    const targetRatio = CANVAS_WIDTH / accountH;
+                    let drawWidth = CANVAS_WIDTH, drawHeight = accountH, offsetX = 0, offsetY = 0;
+
+                    if (imgRatio > targetRatio) {
+                        drawWidth = accountH * imgRatio;
+                        offsetX = (CANVAS_WIDTH - drawWidth) / 2;
+                    } else {
+                        drawHeight = CANVAS_WIDTH / imgRatio;
+                        offsetY = (accountH - drawHeight) / 2;
+                    }
+
+                    ctx.save();
+                    ctx.beginPath(); ctx.rect(0, 0, CANVAS_WIDTH, accountH); ctx.clip();
+                    ctx.filter = state.filter;
+                    ctx.drawImage(state.accountImage, offsetX, offsetY, drawWidth, drawHeight);
+                    ctx.restore();
+                } else {
+                    // Placeholder
+                    ctx.filter = 'none';
+                    ctx.fillStyle = '#f0f0f0';
+                    ctx.fillRect(0, 0, CANVAS_WIDTH, accountH);
+                    ctx.fillStyle = '#a0a0a0';
+                    ctx.font = 'bold 36px "Inter", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText("Account Screenshot Here", CANVAS_WIDTH/2, accountH/2 - 10);
+                    ctx.font = '18px "Inter", sans-serif';
+                    ctx.fillText("(Click 'Account Screenshot' to upload)", CANVAS_WIDTH/2, accountH/2 + 25);
+                }
+            }
+
+            // Separator
+            if (state.accountSectionEnabled && (!state.accountImage || state.skins.length === 0)) {
+                ctx.beginPath(); ctx.moveTo(0, accountH); ctx.lineTo(CANVAS_WIDTH, accountH);
+                ctx.strokeStyle = 'rgba(0,0,0,0.1)'; ctx.lineWidth = 2; ctx.stroke();
+            }
+
+            // 2. Skins Grid
+            let startY = accountH;
+            
+            if (state.skins.length > 0) {
+                const cols = state.gridCols;
+                const cellSize = CANVAS_WIDTH / cols;
+
+                state.skins.forEach((skin, index) => {
+                    const row = Math.floor(index / cols);
+                    const col = index % cols;
+                    
+                    const x = col * cellSize;
+                    const y = startY + (row * cellSize);
+
+                    const p = state.padding;
+                    const drawX = x + p; const drawY = y + p;
+                    const drawW = cellSize - (p*2); const drawH = cellSize - (p*2);
+
+                    if(drawW > 0 && drawH > 0 && drawY < CANVAS_HEIGHT) { 
+                        ctx.save();
+                        ctx.filter = state.filter;
+                        if (skin.isImage && skin.img) {
+                            const iRatio = skin.img.width / skin.img.height;
+                            let dw = drawW, dh = drawH, ox = 0, oy = 0;
+                            if (iRatio > 1) { dw = drawH * iRatio; ox = (drawW - dw)/2; }
+                            else { dh = drawW / iRatio; oy = (drawH - dh)/2; }
+                            
+                            ctx.beginPath(); ctx.rect(drawX, drawY, drawW, drawH); ctx.clip();
+                            ctx.drawImage(skin.img, drawX + ox, drawY + oy, dw, dh);
+                        } else {
+                            // Draw Skin Element
+                            const gradient = ctx.createLinearGradient(drawX, drawY, drawX + drawW, drawY + drawH);
+                            gradient.addColorStop(0, skin.c1 || '#333');
+                            gradient.addColorStop(1, skin.c2 || '#111');
+                            ctx.fillStyle = gradient;
+                            ctx.fillRect(drawX, drawY, drawW, drawH);
+
+                            // Inner styling for mock skins
+                            ctx.fillStyle = 'rgba(0,0,0,0.5)';
+                            ctx.fillRect(drawX, drawY + drawH - 20, drawW, 20);
+                            
+                            ctx.fillStyle = 'white';
+                            ctx.font = `bold ${Math.max(8, drawW*0.1)}px Arial`;
+                            ctx.textAlign = 'left';
+                            ctx.fillText(skin.tier || 'SKIN', drawX + 4, drawY + drawH - 6);
+                        }
+                        ctx.restore();
+                    }
+                });
+            } else {
+                ctx.filter = 'none';
+                ctx.fillStyle = '#f8f8f8';
+                ctx.fillRect(0, startY, CANVAS_WIDTH, collageH);
+                ctx.fillStyle = '#b0b0b0';
+                ctx.font = 'bold 36px "Inter", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText("MLBB Skin Collage Here", CANVAS_WIDTH/2, startY + collageH/2 - 10);
+                ctx.font = '18px "Inter", sans-serif';
+                ctx.fillText("(Open 'Select Skins' to build your collage!)", CANVAS_WIDTH/2, startY + collageH/2 + 25);
+            }
+        }
+
+        // --- Utils ---
+        function resetAll() {
+            state.accountImage = null; state.skins = [];
+            state.backgroundColor = '#ebebeb'; state.accountSectionEnabled = true;
+            state.accountRatio = 30; state.padding = 0; state.filter = 'none';
+            state.gridCols = 10;
+            selectedSkinsSet.clear();
+            renderCanvas();
+            showToast("Canvas Reset!");
+            document.getElementById('fileInput').value = '';
+        }
+
+        function downloadCollage() {
+            const link = document.createElement('a');
+            link.download = 'mlbb-collage.png';
+            link.href = canvas.toDataURL('image/png', 1.0);
+            link.click();
+            showToast("Downloading Collage...");
+        }
+
+        function updateActiveTool(index) {
+            const btns = document.querySelectorAll('.tool-btn');
+            btns.forEach(b => b.classList.remove('active'));
+            if(index >= 0 && btns[index]) btns[index].classList.add('active');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
